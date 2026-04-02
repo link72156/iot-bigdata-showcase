@@ -1,0 +1,309 @@
+--===>>>>>>ods
+create database ods;
+--=basemachine
+drop table IF EXISTS ods.BaseMachine;
+create table ods.BaseMachine
+(
+    BaseMachineID       string,
+    MachineFactory      string,
+    MachineNo           string,
+    MachineName         string,
+    MachineIP           string,
+    MachinePort         string,
+    MachineAddDate      string,
+    MachineRemarks      string,
+    MachineAddEmpID     string,
+    MachineResponsEmpID string,
+    MachineLedgerXml    string,
+    ISWS                string
+) PARTITIONED BY (etldate string)
+    row format delimited fields terminated by '\t'
+    location '/user/hive/warehouse/ods.db/basemachine/';
+
+
+--=changerecord
+drop table IF EXISTS ods.ChangeRecord;
+create table ods.ChangeRecord
+(
+    ChangeID              string,
+    ChangeMachineID       string,
+    ChangeMachineRecordID string,
+    ChangeRecordState     string,
+    ChangeStartTime       string,
+    ChangeEndTime         string,
+    ChangeRecordData      String,
+    ChangeHandleState     string
+) PARTITIONED BY (etldate string)
+    row format delimited fields terminated by '\t'
+    location '/user/hive/warehouse/ods.db/changerecord/';
+
+
+--=machinedata
+drop table IF EXISTS ods.MachineData;
+create table ods.MachineData
+(
+    MachineRecordID    string,
+    MachineID          string,
+    MachineRecordState string,
+    MachineRecordData  string,
+    MachineRecordDate  string
+) PARTITIONED BY (etldate string)
+    row format delimited fields terminated by '\t'
+    location '/user/hive/warehouse/ods.db/machinedata/';
+
+
+--=producerecord
+drop table IF EXISTS ods.ProduceRecord;
+create table ods.ProduceRecord
+(
+    ProduceRecordID      string,
+    ProduceMachineID     string,
+    ProduceCodeNumber    string,
+    ProduceStartWaitTime string,
+    ProduceCodeStartTime string,
+    ProduceCodeEndTime   string,
+    ProduceCodeCycleTime string,
+    ProduceEndTime       string,
+-- ProducePrgCode string, -- ODS层要求剔除ProducePrgCode字段
+    ProduceTotalOut      string,
+    ProduceInspect       string
+) PARTITIONED BY (etldate string)
+    row format delimited fields terminated by '\t'
+    location '/user/hive/warehouse/ods.db/producerecord/';
+
+
+--=EnvironmentData
+drop table IF EXISTS ods.EnvironmentData;
+create table ods.EnvironmentData
+(
+    EnvoId      int,
+    BaseID      int,
+    CO2         float,
+    PM25        float,
+    PM10        float,
+    Temperature float,
+    Humidity    float,
+    TVOC        float,
+    CH2O        float,
+    Smoke       float,
+    InPutTime   string
+) PARTITIONED BY (etldate string)
+    row format delimited fields terminated by '\t';
+
+
+-- =BaseEmployee
+-- drop table IF EXISTS ods.BaseEmployee;
+-- create table ods.BaseEmployee
+-- (
+--     EmpID           string,
+--     EmpName         string,
+--     EmpLogin        string,
+--     EmpPassword     string,
+--     EmpDepID        string,
+--     EmpOrder        string,
+--     EmpCreateDate   string,
+--     EmpTel          string,
+--     EmpComputer     string,
+--     EmpIPAddress    string,
+--     EmpMailBox      string,
+--     EmpMailPassword string,
+--     EmpDisk         string,
+--     EmpIsDeleted    string,
+--     EmpPageSize     string,
+--     EmpThemesName   string,
+--     EmpIsAgent      string,
+--     EmpAttXml       string,
+--     PupilCoeff      string,
+--     ManageCoeff     string,
+--     EmpManageNote   string,
+--     DeleteDataeTime string,
+--     EmpSex          string,
+--     EmpPositional   string,
+--     EmpWorkStart    string,
+--     PermissionToken string,
+--     EmpCardID       string
+-- ) PARTITIONED BY (etldate string)
+--     row format delimited fields terminated by '\t';
+
+--=========DWD
+create database dwd;
+
+drop table IF EXISTS dwd.dim_machine;
+create table dwd.dim_machine
+(
+    Base_Machine_id        int,
+    machine_factory        int,
+    Machine_No             string,
+    Machine_Name           string,
+    Machine_IP             string,
+    Machine_Port           int,
+    Machine_Add_Date       TIMESTAMP,
+    Machine_Remarks        string,
+    Machine_Add_Emp_ID     int,
+    Machine_Respons_Emp_ID int,
+    Machine_Ledger_Xml     string,
+    ISWS                   int,
+    dwd_insert_user        string,
+    dwd_insert_time        timestamp,
+    dwd_modify_user        string,
+    dwd_modify_time        timestamp
+) PARTITIONED BY (etldate string);
+
+
+drop table IF EXISTS dwd.fact_change_record;
+create table dwd.fact_change_record
+(
+    change_id               int,
+    change_machine_id       int,
+    change_machinerecord_id int,
+    change_record_state     string,
+    change_start_time       TIMESTAMP,
+    change_end_time         TIMESTAMP,
+    change_record_data      String,
+    change_handle_state     int,
+    dwd_insert_user         string,
+    dwd_insert_time         timestamp,
+    dwd_modify_user         string,
+    dwd_modify_time         timestamp
+) PARTITIONED BY (etldate string);
+
+
+
+drop table IF EXISTS dwd.fact_machine_data;
+create table dwd.fact_machine_data
+(
+    machine_record_id    int,
+    machine_id           int,
+    machine_record_state string,
+    machine_record_data  string,
+    machine_record_date  TIMESTAMP,
+    dwd_insert_user      string,
+    dwd_insert_time      timestamp,
+    dwd_modify_user      string,
+    dwd_modify_time      timestamp
+) PARTITIONED BY (etldate string);
+
+
+drop table IF EXISTS dwd.fact_produce_record;
+create table dwd.fact_produce_record
+(
+    produce_record_id       int,
+    produce_machine_id      int,
+    produce_code_number     string,
+    produce_start_wait_time TIMESTAMP,
+    produce_code_start_time TIMESTAMP,
+    produce_code_end_time   TIMESTAMP,
+    produce_code_cycle_time int,
+    produce_end_time        TIMESTAMP,
+-- produce_prg_code string, -- 在ods已经剔除
+    produce_totalout        int,
+    produce_inspect         int,
+    dwd_insert_user         string,
+    dwd_insert_time         timestamp,
+    dwd_modify_user         string,
+    dwd_modify_time         timestamp
+) PARTITIONED BY (etldate string);
+
+
+--=EnvironmentData
+drop table IF EXISTS dwd.fact_environment_data;
+create table dwd.fact_environment_data
+(
+    EnvoId          int,
+    BaseID          int,
+    CO2             float,
+    PM25            float,
+    PM10            float,
+    Temperature     float,
+    Humidity        float,
+    TVOC            float,
+    CH2O            float,
+    Smoke           float,
+    InPutTime       string,
+    dwd_insert_user string,
+    dwd_insert_time timestamp,
+    dwd_modify_user string,
+    dwd_modify_time timestamp
+) PARTITIONED BY (etldate string);
+
+
+-- drop table IF EXISTS dwd.dim_employee;
+-- create table dwd.dim_employee
+-- (
+--     EmpID           string,
+--     EmpName         string,
+--     EmpLogin        string,
+--     EmpPassword     string,
+--     EmpDepID        string,
+--     EmpOrder        string,
+--     EmpCreateDate   string,
+--     EmpTel          string,
+--     EmpComputer     string,
+--     EmpIPAddress    string,
+--     EmpMailBox      string,
+--     EmpMailPassword string,
+--     EmpDisk         string,
+--     EmpIsDeleted    string,
+--     EmpPageSize     string,
+--     EmpThemesName   string,
+--     EmpIsAgent      string,
+--     EmpAttXml       string,
+--     PupilCoeff      string,
+--     ManageCoeff     string,
+--     EmpManageNote   string,
+--     DeleteDataeTime string,
+--     EmpSex          string,
+--     EmpPositional   string,
+--     EmpWorkStart    string,
+--     PermissionToken string,
+--     EmpCardID       string,
+--     dwd_insert_user string,
+--     dwd_insert_time timestamp,
+--     dwd_modify_user string,
+--     dwd_modify_time timestamp
+-- ) PARTITIONED BY (etldate string)
+--     row format delimited fields terminated by '\t';
+
+
+
+-- 机器学习
+drop table IF EXISTS dwd.fact_machine_learning_data;
+create table dwd.fact_machine_learning_data
+(
+    machine_record_id                     int,
+    machine_id                            double,
+    machine_record_state                  double,
+    machine_record_mainshaft_speed        double,
+    machine_record_mainshaft_multiplerate double,
+    machine_record_mainshaft_load         double,
+    machine_record_feed_speed             double,
+    machine_record_feed_multiplerate      double,
+    machine_record_pmc_code               double,
+    machine_record_circle_time            double,
+    machine_record_run_time               double,
+    machine_record_effective_shaft         double,
+    machine_record_amount_process         double,
+    machine_record_use_memory             double,
+    machine_record_free_memory            double,
+    machine_record_amount_use_code        double,
+    machine_record_amount_free_code       double,
+    machine_record_date                   TIMESTAMP,
+    dwd_insert_user                       string,
+    dwd_insert_time                       timestamp,
+    dwd_modify_user                       string,
+    dwd_modify_time                       timestamp
+) PARTITIONED BY (etldate string);
+
+
+-- ===DWS
+create database dws;
+
+-- machine_produce_per_avgtime
+drop table IF EXISTS dws.machine_produce_per_avgtime;
+create table dws.machine_produce_per_avgtime
+(
+    produce_record_id int,
+    produce_machine_id int,
+    producetime int,
+    produce_per_avgtime int
+) PARTITIONED BY (etldate string);

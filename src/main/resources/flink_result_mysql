@@ -1,0 +1,15 @@
+create database shtd_flink_store;
+use shtd_flink_store;
+
+
+DROP TABLE IF EXISTS `change_state_other_to_Run_agg`;
+CREATE TABLE `change_state_other_to_Run_agg`
+(
+    change_machine_id int null default null COMMENT '设备id',
+    last_machine_state varchar(255) null default null COMMENT '上一状态。即本次统计的最近一次非运行状态',
+    total_change_torun int null default null COMMENT '从其他状态转为运行的总次数',
+    in_time varchar(255) null default null COMMENT 'flink计算完成时间'
+) ENGINE = InnoDB
+  ROW_FORMAT = Dynamic;
+
+

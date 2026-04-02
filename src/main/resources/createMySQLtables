@@ -1,0 +1,58 @@
+create database s_store;
+use shtd_store;
+
+
+DROP TABLE IF EXISTS `machine_humidityAVG_compare`;
+CREATE TABLE `machine_humidityAVG_compare`
+(
+base_id int null default null COMMENT '设备',
+machine_avg varchar(255) null default null COMMENT '单设备检测平均值',
+factory_avg varchar(255) null default null COMMENT '厂内所有设备平均值',
+comparison varchar(255)  null default null COMMENT '比较结果',
+env_date_year varchar(255)  null default null COMMENT '检测年份',
+env_date_mouth varchar(255)  null default null COMMENT '检测月份'
+) ENGINE = InnoDB
+  ROW_FORMAT = Dynamic;
+
+
+DROP TABLE IF EXISTS `machine_runningAVG_compare`;
+CREATE TABLE `machine_runningAVG_compare`
+(
+base_id int null default null COMMENT '设备',
+machine_avg varchar(255) null default null COMMENT '单设备检测平均值',
+factory_avg varchar(255) null default null COMMENT '厂内所有设备平均值',
+comparison varchar(255)  null default null COMMENT '比较结果',
+env_date_year varchar(255)  null default null COMMENT '检测年份',
+env_date_mouth varchar(255)  null default null COMMENT '检测月份'
+) ENGINE = InnoDB
+  ROW_FORMAT = Dynamic;
+
+
+DROP TABLE IF EXISTS `machine_running_compare`;
+CREATE TABLE `machine_running_compare`
+(
+start_month varchar(255) null default null COMMENT '月份',
+machine_factory int null default null COMMENT '车间',
+comparison varchar(255) null default null COMMENT '比较结果：高/低/相同',
+factory_avg varchar(255)  null default null COMMENT '车间平均时长',
+company_avg varchar(255) null default null COMMENT '企业平均时长'
+) ENGINE = InnoDB
+  ROW_FORMAT = Dynamic;
+
+
+DROP TABLE IF EXISTS `machine_produce_timetop2`;
+CREATE TABLE `machine_produce_timetop2`
+(
+machine_id int null default null COMMENT '设备id',
+first_time int null default null COMMENT '耗时最长',
+second_time int null default null COMMENT '耗时次长'
+) ENGINE = InnoDB
+  ROW_FORMAT = Dynamic;
+
+
+
+
+
+
+
+
